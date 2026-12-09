@@ -1,7 +1,7 @@
 """Unwritten: a local, single-user creative coding prototype."""
 from nicegui import app, ui
 import microphone
-from text_effects import scatter
+from text_effects import breeze
 
 THRESHOLD = 0.01
 listening = False
@@ -67,7 +67,7 @@ def begin_release():
 def update():
     global releasing, loud_checks
     if releasing:
-        thought.set_value(scatter(thought.value))
+        thought.set_value(breeze(thought.value))
         if not thought.value.strip():
             thought.set_value('')
             thought.enable()
