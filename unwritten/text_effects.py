@@ -10,3 +10,13 @@ def scatter(text):
     for i in random.sample(positions, count):
         letters[i] = ' '
     return ''.join(letters)
+
+
+def breeze(text):
+    """Remove the first visible character."""
+
+    for index, letter in enumerate(text):
+        if not letter.isspace():
+            return text[:index] + " " + text[index + 1:]
+
+    return ""
