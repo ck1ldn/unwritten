@@ -3,7 +3,7 @@ from nicegui import app, ui
 import microphone
 from text_effects import scatter
 
-THRESHOLD = 0.08
+THRESHOLD = 0.01
 listening = False
 releasing = False
 loud_checks = 0
