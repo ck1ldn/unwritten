@@ -28,27 +28,94 @@ ui.add_css('''
     }
 ''')
 
-ui.colors(primary='#52634d')
-ui.query('body').style('background: #f4f0e7; color: #364236')
-with ui.column().classes('w-full max-w-xl mx-auto items-center gap-5').style('padding: 70px 20px'):
-    ui.label('Unwritten.').style('font-family: Georgia; font-size: 64px; line-height: 1.1')
-    ui.label('A fleeting space for your thoughts.').style('font-family: Georgia; font-style: italic; font-size: 18px')
-    thought = ui.textarea(placeholder='What is on your mind?', value='').props(
-        'borderless autogrow autocomplete=off spellcheck=false maxlength=500 input-style="white-space: pre-wrap; font-family: Georgia; font-size: 22px; min-height: 160px"'
-    ).classes('w-full').style('border-bottom: 1px solid #b5bdad')
+
+ui.colors(primary='#52634D')
+
+ui.query('body').style(
+    'background: #F5F2EA; color: #384538'
+)
+
+with ui.column().classes(
+    'w-full max-w-2xl mx-auto items-center gap-4'
+).style('padding: 64px 24px'):
+
+    # Title
+    ui.label('Unwritten.').style(
+        'font-family: Georgia; font-size: 64px; '
+        'letter-spacing: -3px; line-height: 1.1'
+    )
+
+    ui.label('A fleeting space for your thoughts.').style(
+        'font-family: Georgia; font-style: italic; '
+        'font-size: 18px; color: #788275'
+    )
+
+    # Writing area
+    thought = ui.textarea(
+        placeholder='Whatever is on your mind...',
+        value=''
+    ).props(
+        'borderless autogrow autocomplete=off '
+        'spellcheck=false maxlength=500 '
+        'input-style="font-family: Georgia; '
+        'font-size: 22px; line-height: 1.6; '
+        'min-height: 200px"'
+    ).classes('w-full').style(
+        'margin-top: 30px; border-bottom: 1px solid #C7CDBF'
+    )
+
+    # Animation area
     animation_area = ui.element('div').classes('w-full').style(
-        'font-family: Georgia; font-size: 22px; min-height: 160px'
+        'font-family: Georgia; font-size: 22px; '
+        'line-height: 1.6; min-height: 200px; '
+        'margin-top: 30px'
     )
 
     animation_area.set_visibility(False)
-    status = ui.label('Write something, then enable the microphone.')
-    ui.label('Microphone level / trigger threshold').classes('text-xs')
-    meter = ui.linear_progress(value=0).classes('w-full')
-    sensitivity = ui.slider(min=0.01, max=0.30, step=0.01, value=THRESHOLD).props('label-always').classes('w-full')
-    with ui.row().classes('justify-center'):
-        mic_button = ui.button('Enable microphone', on_click=lambda: toggle_microphone())
-        release_button = ui.button('Let it go', on_click=lambda: begin_release()).props('outline')
-    ui.label('Local prototype · No intentional text or audio storage').classes('text-xs')
+
+    # Status message
+    status = ui.label(
+        'Write it down. When you’re ready, let it go.'
+    ).style('color: #788275; font-size: 14px')
+
+    # Controls
+    with ui.row().classes('justify-center gap-4'):
+
+        mic_button = ui.button(
+            'Enable microphone',
+            icon='mic',
+            on_click=lambda: toggle_microphone()
+        ).props('rounded unelevated no-caps')
+
+        release_button = ui.button(
+            'Let it go',
+            on_click=lambda: begin_release()
+        ).props('rounded outline no-caps')
+
+    # Microphone settings
+    with ui.column().classes('w-full gap-2').style(
+        'margin-top: 24px; color: #788275'
+    ):
+        ui.label('Microphone level').classes('text-xs')
+
+        meter = ui.linear_progress(
+            value=0
+        ).classes('w-full')
+
+        ui.label('Sensitivity').classes('text-xs')
+
+        sensitivity = ui.slider(
+            min=0.01,
+            max=0.30,
+            step=0.01,
+            value=THRESHOLD
+        ).props('label-always').classes('w-full')
+
+    # Footer
+    ui.label('Nothing is intentionally saved.').style(
+        'font-size: 12px; color: #788275; margin-top: 24px'
+    )
+
 
 
 def toggle_microphone():
