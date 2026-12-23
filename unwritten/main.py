@@ -14,7 +14,14 @@ is_listening = False
 is_releasing = False
 loud_sound_count = 0
 
-ui.add_css(Path(__file__).with_name('styles.css').read_text(encoding='utf-8'))
+# Locate the stylesheet
+css_path = Path(__file__).with_name('styles.css')
+
+# Read the stylesheet
+css_content = css_path.read_text(encoding='utf-8')
+
+# Apply the stylesheet
+ui.add_css(css_content)
 
 
 
@@ -28,20 +35,20 @@ with ui.column().classes(
     title = ui.label('Unwritten.')
     title.classes('app-title')
 
-# Subtitle
+    # Subtitle
     subtitle = ui.label('A fleeting space for your thoughts.')
     subtitle.classes('app-subtitle')
 
     # Writing area
     thought = ui.textarea(
-    placeholder='Whatever is on your mind...',
-    value=''
-)
+        placeholder='Whatever is on your mind...',
+        value=''
+    )
 
     thought.props(
-    'borderless autogrow autocomplete=off '
-    'spellcheck=false maxlength=500'
-)
+        'borderless autogrow autocomplete=off '
+        'spellcheck=false maxlength=500'
+    )
 
     thought.classes('w-full writing-area')
 
@@ -64,7 +71,7 @@ with ui.column().classes(
 
         mic_button.props('rounded unelevated no-caps')
 
-        # Create the release button
+       
         release_button = ui.button('Let it go')
 
         release_button.props('rounded outline no-caps')
@@ -95,13 +102,14 @@ with ui.column().classes(
         sensitivity.props('label-always')
         sensitivity.classes('w-full')
 
-        # Footer
+    # Footer
     footer = ui.label('Nothing is intentionally saved.')
     footer.classes('app-footer')
 
 
 
 def toggle_microphone():
+    """Turn microphone listening on or off."""
     global is_listening, loud_sound_count
     if is_listening:
         stop_listening()
@@ -128,11 +136,14 @@ def stop_listening():
 
 
 def begin_release():
-    """Start is_releasing the user's text."""
+    """Start the Breeze effect and disable user input."""
 
     global is_releasing
 
-    if is_releasing or not thought.value.strip():
+    if is_releasing:
+        return
+
+    if thought.value.strip() == "":
         return
 
     stop_listening()
@@ -161,7 +172,7 @@ def finish_release():
     status.set_text('Begin again, whenever you are ready.')
 
 def update():
-    """Update the text effect or monitor microphone input."""
+    """Remove characters or check the microphone sound level."""
 
     global loud_sound_count
 
@@ -204,7 +215,7 @@ def update():
         if loud_sound_count >= REQUIRED_LOUD_CHECKS:
             begin_release()
 
-            
+
 # Connect buttons to their functions
 mic_button.on_click(toggle_microphone)
 release_button.on_click(begin_release)
