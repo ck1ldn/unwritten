@@ -1,54 +1,30 @@
 """Unwritten: a local, single-user creative coding prototype."""
+from pathlib import Path
 from nicegui import app, ui
 import microphone
-from text_effects import drift
+from text_effects import breeze
 
 THRESHOLD = 0.01
 listening = False
 releasing = False
 loud_checks = 0
 
-ui.add_css('''
-    .drift-letter {
-        display: inline-block;
-        white-space: pre;
-        animation: drift-away 1.5s ease-out forwards;
-    }
+ui.add_css(Path(__file__).with_name('styles.css').read_text(encoding='utf-8'))
 
-    @keyframes drift-away {
-        from {
-            opacity: 1;
-            transform: translate(0, 0);
-        }
-
-        to {
-            opacity: 0;
-            transform: translate(50px, -80px);
-        }
-    }
-''')
 
 
 ui.colors(primary='#52634D')
 
-ui.query('body').style(
-    'background: #F5F2EA; color: #384538'
-)
-
 with ui.column().classes(
-    'w-full max-w-2xl mx-auto items-center gap-4'
-).style('padding: 64px 24px'):
+    'w-full max-w-2xl mx-auto items-center gap-4 app-container'
+):
 
     # Title
-    ui.label('Unwritten.').style(
-        'font-family: Georgia; font-size: 64px; '
-        'letter-spacing: -3px; line-height: 1.1'
-    )
+    ui.label('Unwritten.').classes('app-title')
 
-    ui.label('A fleeting space for your thoughts.').style(
-        'font-family: Georgia; font-style: italic; '
-        'font-size: 18px; color: #788275'
-    )
+    ui.label(
+        'A fleeting space for your thoughts.'
+    ).classes('app-subtitle')
 
     # Writing area
     thought = ui.textarea(
@@ -56,27 +32,15 @@ with ui.column().classes(
         value=''
     ).props(
         'borderless autogrow autocomplete=off '
-        'spellcheck=false maxlength=500 '
-        'input-style="font-family: Georgia; '
-        'font-size: 22px; line-height: 1.6; '
-        'min-height: 200px"'
-    ).classes('w-full').style(
-        'margin-top: 30px; border-bottom: 1px solid #C7CDBF'
-    )
+        'spellcheck=false maxlength=500'
+    ).classes('w-full writing-area')
 
-    # Animation area
-    animation_area = ui.element('div').classes('w-full').style(
-        'font-family: Georgia; font-size: 22px; '
-        'line-height: 1.6; min-height: 200px; '
-        'margin-top: 30px'
-    )
 
-    animation_area.set_visibility(False)
 
     # Status message
     status = ui.label(
         'Write it down. When you’re ready, let it go.'
-    ).style('color: #788275; font-size: 14px')
+    ).classes('status-message')
 
     # Controls
     with ui.row().classes('justify-center gap-4'):
@@ -93,8 +57,8 @@ with ui.column().classes(
         ).props('rounded outline no-caps')
 
     # Microphone settings
-    with ui.column().classes('w-full gap-2').style(
-        'margin-top: 24px; color: #788275'
+    with ui.column().classes(
+        'w-full gap-2 microphone-settings'
     ):
         ui.label('Microphone level').classes('text-xs')
 
@@ -112,9 +76,9 @@ with ui.column().classes(
         ).props('label-always').classes('w-full')
 
     # Footer
-    ui.label('Nothing is intentionally saved.').style(
-        'font-size: 12px; color: #788275; margin-top: 24px'
-    )
+    ui.label(
+        'Nothing is intentionally saved.'
+    ).classes('app-footer')
 
 
 
@@ -145,6 +109,8 @@ def stop_listening():
 
 
 def begin_release():
+    """Start releasing the user's text."""
+
     global releasing
 
     if releasing or not thought.value.strip():
@@ -153,30 +119,20 @@ def begin_release():
     stop_listening()
     releasing = True
 
-    text = thought.value
-
-    thought.set_value('')
-    thought.set_visibility(False)
-
+    thought.disable()
     mic_button.disable()
     release_button.disable()
 
     status.set_text('Letting go…')
 
-    animation_area.set_visibility(True)
-
-    with animation_area:
-        drift(text)
-
-    ui.timer(4, finish_release, once=True)
 
 def finish_release():
+    """Reset the application after the text disappears."""
+
     global releasing
 
-    animation_area.clear()
-    animation_area.set_visibility(False)
-
-    thought.set_visibility(True)
+    thought.set_value('')
+    thought.enable()
 
     mic_button.enable()
     release_button.enable()
@@ -186,10 +142,19 @@ def finish_release():
     status.set_text('Begin again, whenever you are ready.')
 
 def update():
+    """Update the text effect or monitor microphone input."""
+
     global loud_checks
 
-    if listening and not releasing:
+    # Gradually remove characters
+    if releasing:
+        thought.set_value(breeze(thought.value))
 
+        if not thought.value.strip():
+            finish_release()
+
+    # Monitor microphone input
+    elif listening:
         meter.set_value(
             min(1.0, microphone.level / sensitivity.value)
         )

@@ -1,0 +1,58 @@
+/* Unwritten — animation styles */
+
+
+
+/* Unwritten — visual design */
+
+body {
+    background: #F5F2EA;
+    color: #384538;
+}
+
+.app-container {
+    padding: 64px 24px;
+}
+
+.app-title {
+    font-family: Georgia, serif;
+    font-size: 64px;
+    letter-spacing: -3px;
+    line-height: 1.1;
+}
+
+.app-subtitle {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 18px;
+    color: #788275;
+}
+
+.writing-area {
+    margin-top: 30px;
+    border-bottom: 1px solid #C7CDBF;
+}
+
+.writing-area textarea {
+    font-family: Georgia, serif;
+    font-size: 22px;
+    line-height: 1.6;
+    min-height: 200px;
+}
+
+
+
+.status-message {
+    color: #788275;
+    font-size: 14px;
+}
+
+.microphone-settings {
+    margin-top: 24px;
+    color: #788275;
+}
+
+.app-footer {
+    font-size: 12px;
+    color: #788275;
+    margin-top: 24px;
+}
