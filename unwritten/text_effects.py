@@ -1,5 +1,6 @@
 """Small, independent text manipulation functions."""
 import random
+from nicegui import ui
 
 
 def scatter(text):
@@ -20,3 +21,16 @@ def breeze(text):
             return text[:index] + " " + text[index + 1:]
 
     return ""
+
+def drift(text):
+    """Make individual characters drift away."""
+
+    for index, letter in enumerate(text):
+        if letter == "\n":
+            ui.element('br')
+        else:
+            delay = (index / len(text)) * 2
+
+            ui.label(letter).classes('drift-letter').style(
+                f'animation-delay: {delay}s'
+            )

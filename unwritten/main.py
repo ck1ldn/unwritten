@@ -1,12 +1,32 @@
 """Unwritten: a local, single-user creative coding prototype."""
 from nicegui import app, ui
 import microphone
-from text_effects import breeze
+from text_effects import drift
 
 THRESHOLD = 0.01
 listening = False
 releasing = False
 loud_checks = 0
+
+ui.add_css('''
+    .drift-letter {
+        display: inline-block;
+        white-space: pre;
+        animation: drift-away 1.5s ease-out forwards;
+    }
+
+    @keyframes drift-away {
+        from {
+            opacity: 1;
+            transform: translate(0, 0);
+        }
+
+        to {
+            opacity: 0;
+            transform: translate(50px, -80px);
+        }
+    }
+''')
 
 ui.colors(primary='#52634d')
 ui.query('body').style('background: #f4f0e7; color: #364236')
@@ -16,6 +36,11 @@ with ui.column().classes('w-full max-w-xl mx-auto items-center gap-5').style('pa
     thought = ui.textarea(placeholder='What is on your mind?', value='').props(
         'borderless autogrow autocomplete=off spellcheck=false maxlength=500 input-style="white-space: pre-wrap; font-family: Georgia; font-size: 22px; min-height: 160px"'
     ).classes('w-full').style('border-bottom: 1px solid #b5bdad')
+    animation_area = ui.element('div').classes('w-full').style(
+        'font-family: Georgia; font-size: 22px; min-height: 160px'
+    )
+
+    animation_area.set_visibility(False)
     status = ui.label('Write something, then enable the microphone.')
     ui.label('Microphone level / trigger threshold').classes('text-xs')
     meter = ui.linear_progress(value=0).classes('w-full')
@@ -54,33 +79,59 @@ def stop_listening():
 
 def begin_release():
     global releasing
+
     if releasing or not thought.value.strip():
         return
+
     stop_listening()
     releasing = True
-    thought.disable()
+
+    text = thought.value
+
+    thought.set_value('')
+    thought.set_visibility(False)
+
     mic_button.disable()
     release_button.disable()
+
     status.set_text('Letting go…')
 
+    animation_area.set_visibility(True)
+
+    with animation_area:
+        drift(text)
+
+    ui.timer(4, finish_release, once=True)
+
+def finish_release():
+    global releasing
+
+    animation_area.clear()
+    animation_area.set_visibility(False)
+
+    thought.set_visibility(True)
+
+    mic_button.enable()
+    release_button.enable()
+
+    releasing = False
+
+    status.set_text('Begin again, whenever you are ready.')
 
 def update():
-    global releasing, loud_checks
-    if releasing:
-        thought.set_value(breeze(thought.value))
-        if not thought.value.strip():
-            thought.set_value('')
-            thought.enable()
-            mic_button.enable()
-            release_button.enable()
-            releasing = False
-            status.set_text('Begin again, whenever you are ready.')
-    elif listening:
-        meter.set_value(min(1.0, microphone.level / sensitivity.value))
+    global loud_checks
+
+    if listening and not releasing:
+
+        meter.set_value(
+            min(1.0, microphone.level / sensitivity.value)
+        )
+
         if microphone.level >= sensitivity.value and thought.value.strip():
             loud_checks += 1
         else:
             loud_checks = 0
+
         if loud_checks >= 3:
             begin_release()
 
