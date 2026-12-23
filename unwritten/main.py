@@ -1,4 +1,10 @@
-"""Unwritten: a local, single-user creative coding prototype."""
+"""Unwritten — a fleeting space for your thoughts.
+
+A creative coding application that uses microphone input
+or a button to gradually make text disappear.
+
+Designed for codebar's 30 Days of Python programme.
+"""
 from pathlib import Path
 from nicegui import app, ui
 import microphone
@@ -16,10 +22,8 @@ loud_sound_count = 0
 
 # Locate the stylesheet
 css_path = Path(__file__).with_name('styles.css')
-
 # Read the stylesheet
 css_content = css_path.read_text(encoding='utf-8')
-
 # Apply the stylesheet
 ui.add_css(css_content)
 
@@ -49,11 +53,8 @@ with ui.column().classes(
         'borderless autogrow autocomplete=off '
         'spellcheck=false maxlength=500'
     )
-
     thought.classes('w-full writing-area')
-
-
-
+    
     # Status message
     status = ui.label(
         'Write it down. When you’re ready, let it go.'
@@ -70,13 +71,12 @@ with ui.column().classes(
         )
 
         mic_button.props('rounded unelevated no-caps')
-
-       
+     
         release_button = ui.button('Let it go')
 
         release_button.props('rounded outline no-caps')
 
-        # Microphone settings
+    # Microphone settings
     with ui.column().classes(
         'w-full gap-2 microphone-settings'
     ):
@@ -127,6 +127,7 @@ def toggle_microphone():
 
 
 def stop_listening():
+    """Stop the microphone and reset the sound meter."""
     global is_listening, loud_sound_count
     microphone.stop()
     is_listening = False
